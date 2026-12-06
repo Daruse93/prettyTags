@@ -31,4 +31,18 @@ class prettyTags
         $this->modx->lexicon->load('prettytags:default');
     }
 
+    public function getTagArchiveUrl()
+    {
+        $resourceId = $this->modx->getOption('prettytags_resource_id');
+        $resource = $resourceId ? $this->modx->getObject('modResource', $resourceId) : null;
+        if (!$resource) {
+            return '';
+        }
+
+        $base = rtrim($this->modx->getOption('base_url', null, '/'), '/');
+        $uri = trim((string) $resource->get('uri'), '/');
+
+        return $uri !== '' ? $base . '/' . $uri . '/' : '';
+    }
+
 }

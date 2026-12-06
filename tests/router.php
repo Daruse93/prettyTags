@@ -60,10 +60,17 @@ class modX
     public function getObject($class, $criteria)
     {
         if ($class === 'modResource' && $criteria === '14') {
-            return new class {
+            return new class($this->options['test_archive_uri'] ?? 'tag') {
+                private $uri;
+
+                public function __construct($uri)
+                {
+                    $this->uri = $uri;
+                }
+
                 public function get($field)
                 {
-                    return ['alias' => 'tag'][$field];
+                    return ['alias' => 'tag', 'uri' => $this->uri][$field];
                 }
             };
         }
@@ -122,7 +129,8 @@ try {
         ['GET', 'tag/unknown', true, false, '40', null],
         ['GET', 'tag/inactive', true, false, '40', null],
         ['GET', 'tag/unknown', false, false, '14', 'unknown'],
-        ['POST', 'tag/long-hair', true, false, '40', null],
+        ['POST', 'tag/long-hair', true, false, null, null],
+        ['GET', 'old-article', true, false, null, null],
         ['GET', 'tag/long-hair', true, true, null, null],
     ];
 
@@ -147,6 +155,15 @@ try {
     $router = new PrettyTagsRouter($modx);
     expectSame([FastRoute\Dispatcher::NOT_FOUND], $router->getDispatcher()->dispatch('GET', '/news/long-hair'),
         'Paths outside the configured tag archive do not match its route');
+    $router->clearCache();
+
+    $modx->options['test_archive_uri'] = 'archive/tag';
+    $router = new PrettyTagsRouter($modx);
+    expectSame(FastRoute\Dispatcher::FOUND, $router->getDispatcher()->dispatch('GET', '/archive/tag/long-hair')[0],
+        'The full URI of a nested archive is routable');
+    expectSame(FastRoute\Dispatcher::FOUND, $router->getDispatcher()->dispatch('GET', '/tag/long-hair')[0],
+        'The existing alias-only route stays available');
+    $router->clearCache();
 
     $modx = new modX($cachePath);
     $modx->options['request_alias'] = 'route';
@@ -165,7 +182,7 @@ try {
         'pretty_tags_alias' => 'long-hair',
     ], $modx->placeholders, 'The tag archive receives its placeholders');
 
-    echo (count($cases) + 3) . " router cases passed.\n";
+    echo (count($cases) + 5) . " router cases passed.\n";
 } finally {
     $cacheFile = $cachePath . PrettyTagsRouter::PRETTY_TAGS_ROUTER . '.cache.php';
     if (is_file($cacheFile)) {

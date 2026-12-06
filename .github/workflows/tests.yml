@@ -23,3 +23,5 @@ jobs:
         run: php tests/alias-processors.php
       - name: Run router tests
         run: php tests/router.php
+      - name: Run snippet tests
+        run: php tests/snippets.php

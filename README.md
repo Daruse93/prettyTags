@@ -29,7 +29,7 @@ For get resource with tags you can use pdoTools or another, like this:
     &parents=`3`
     &includeTVs=`tags`
     &tpl=`@INLINE <p>[[+pagetitle]]</p>`
-    &where=`{ "tags:LIKE":"%[[+pretty_tags_id]]%" }`
+    &where=`["FIND_IN_SET('[[+pretty_tags_id]]', tags) > 0"]`
 ]]
 ```
 
@@ -52,6 +52,8 @@ Like this:
 [[+url]] - full url to page tags (Need add id tag page in system settings!)
 ```
 ### Tag Cloud
+The cloud counts tags across eligible resources before applying the tag limit. It excludes inactive tags. Use `limit=0` to show all matching tags.
+
 For tag cloud you need use snippet `prettyTagsCloud`, like this:
 ```
 [[!prettyTagsCloud?
@@ -80,6 +82,7 @@ Run both suites from the repository root using PHP CLI.
 ```sh
 php tests/alias-processors.php
 php tests/router.php
+php tests/snippets.php
 ```
 
 The tests use the package's processors, plugin and router with a simulated MODX instance. They require no MODX installation or database.

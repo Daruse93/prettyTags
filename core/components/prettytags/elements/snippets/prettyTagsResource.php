@@ -7,17 +7,13 @@ if (!$prettyTags) {
     return 'Could not load prettyTags class!';
 }
 
-$pageTagsId = $modx->getOption('prettytags_resource_id');
-if($pageTagsId){
-    $pageTagsResource = $modx->getObject('modResource', $pageTagsId);
-    $pageTagsUrl = str_replace('//', '/', $pageTagsResource->get('uri').'/');
-}
+$pageTagsUrl = $prettyTags->getTagArchiveUrl();
 
 // scriptProperties
 $input = $modx->getOption('input', $scriptProperties, '');
 $tpl = $modx->getOption('tpl', $scriptProperties, 'Item');
 $sortby = $modx->getOption('sortby', $scriptProperties, 'name');
-$sortdir = $modx->getOption('sortbir', $scriptProperties, 'ASC');
+$sortdir = $modx->getOption('sortdir', $scriptProperties, $modx->getOption('sortbir', $scriptProperties, 'ASC'));
 $limit = $modx->getOption('limit', $scriptProperties, 5);
 $outputSeparator = $modx->getOption('outputSeparator', $scriptProperties, "\n");
 $toPlaceholder = $modx->getOption('toPlaceholder', $scriptProperties, false);
@@ -42,11 +38,13 @@ $items = $modx->getIterator('prettyTagsItem', $c);
 $list = [];
 /** @var prettyTagsItem $item */
 foreach ($items as $item) {
-    if($pageTagsUrl && $item->get('alias')){
-        $item->set('url', $pageTagsUrl.$item->get('alias'));
+    $properties = $item->toArray();
+    $alias = (string) $item->get('alias');
+    if ($pageTagsUrl !== '' && $alias !== '') {
+        $properties['url'] = $pageTagsUrl . rawurlencode($alias);
     }
 
-    $list[] = $modx->getChunk($tpl, $item->toArray());
+    $list[] = $modx->getChunk($tpl, $properties);
 }
 
 // Output

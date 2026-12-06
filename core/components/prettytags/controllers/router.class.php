@@ -86,7 +86,7 @@ class PrettyTagsRouter
         switch ($params[0]) {
             case FastRoute\Dispatcher::NOT_FOUND:
             case FastRoute\Dispatcher::METHOD_NOT_ALLOWED:
-                return $this->error();
+                return null;
 
             case FastRoute\Dispatcher::FOUND:
                 if (!$isNeedCheckTag) {
@@ -168,11 +168,18 @@ class PrettyTagsRouter
      */
     protected function getRoutes(FastRoute\RouteCollector $router)
     {
-        $resourceId = $this->modx->getOption('prettytags_resource_id');
+        $resourceId = (string) $this->modx->getOption('prettytags_resource_id');
+        $resource = $resourceId !== '' ? $this->modx->getObject('modResource', $resourceId) : null;
+        if (!$resource) {
+            return;
+        }
 
-        if($resourceId){
-            $resourceAlias = $this->modx->getObject('modResource', $resourceId)->get('alias');
-            $router->addRoute('GET', '/'.$resourceAlias.'/{tag}[/]', $resourceId);
+        $paths = [
+            trim((string) $resource->get('uri'), '/'),
+            trim((string) $resource->get('alias'), '/'),
+        ];
+        foreach (array_unique(array_filter($paths, 'strlen')) as $path) {
+            $router->addRoute('GET', '/' . $path . '/{tag}[/]', $resourceId);
         }
     }
 
