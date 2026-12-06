@@ -86,3 +86,13 @@ php tests/snippets.php
 ```
 
 The tests use the package's processors, plugin and router with a simulated MODX instance. They require no MODX installation or database.
+
+## Build the transport package
+
+Place a disposable copy of this repository in a subdirectory of a local MODX Revolution 2.8 installation. Update the package version in `_build/config.inc.php` and the changelog in `core/components/prettytags/docs/changelog.txt`.
+
+```sh
+php _build/build.php
+```
+
+The archive is written to the MODX instance's `core/packages/` directory. The build regenerates the model in the source copy. Test the resulting `.transport.zip` in Package Management before publishing it.

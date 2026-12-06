@@ -1,5 +1,14 @@
 Changelog for prettyTags.
 
+1.0.5-pl
+==============
+- Normalize and validate new and edited aliases while preserving aliases on unchanged tags.
+- Keep tag archive routes separate from unrelated 404 requests.
+- Generate tag links from the site root and support nested archives.
+- Count tags before applying the cloud limit and omit inactive tags.
+- Allow multiple cloud calls in one request and honor sortdir in prettyTagsResource.
+- Preserve the existing tag table when installing an update.
+
 1.0.0-pl
 ==============
 - First release

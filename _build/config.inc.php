@@ -11,10 +11,10 @@ if (!defined('MODX_CORE_PATH')) {
 return [
     'name' => 'prettyTags',
     'name_lower' => 'prettytags',
-    'version' => '1.0.4',
+    'version' => '1.0.5',
     'release' => 'pl',
-    // Install package to site right after build
-    'install' => true,
+    // Build the transport archive without installing it into the build instance.
+    'install' => false,
     // Which elements should be updated on package upgrade
     'update' => [
         'chunks' => false,
