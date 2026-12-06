@@ -22,13 +22,8 @@ switch ($modx->event->name) {
 
         break;
     case 'OnLoadWebDocument':
-        // Set Placeholders on Tags page
-        if(
-            $modx->resource->id == $pageTagsId &&
-            $_REQUEST[$routerName] &&
-            $_REQUEST[$routerName][$fieldName]
-        ){
-            $alias = $_REQUEST[$routerName][$fieldName];
+        $alias = $_REQUEST[$routerName][$fieldName] ?? null;
+        if ($modx->resource->id == $pageTagsId && is_string($alias) && $alias !== '') {
 
             $prefix = 'pretty_tags_';
 
@@ -40,9 +35,11 @@ switch ($modx->event->name) {
 
             $res = $modx->getObject('prettyTagsItem', $where);
 
-            $modx->setPlaceholder($prefix . 'id', $res->id);
-            $modx->setPlaceholder($prefix . 'name', $res->name);
-            $modx->setPlaceholder($prefix . 'description', $res->description);
+            if ($res) {
+                $modx->setPlaceholder($prefix . 'id', $res->id);
+                $modx->setPlaceholder($prefix . 'name', $res->name);
+                $modx->setPlaceholder($prefix . 'description', $res->description);
+            }
             $modx->setPlaceholder($prefix . 'alias', $alias);
         }
         break;

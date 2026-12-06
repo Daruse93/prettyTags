@@ -7,11 +7,7 @@ if (!$prettyTags) {
     return 'Could not load prettyTags class!';
 }
 
-$pageTagsId = $modx->getOption('prettytags_resource_id');
-if($pageTagsId){
-    $pageTagsResource = $modx->getObject('modResource', $pageTagsId);
-    $pageTagsUrl = str_replace('//', '/', $pageTagsResource->get('uri').'/');
-}
+$pageTagsUrl = $prettyTags->getTagArchiveUrl();
 
 // scriptProperties
 $tpl = $modx->getOption('tpl', $scriptProperties, 'Item');
@@ -33,7 +29,6 @@ $c->leftJoin('modResource', 'modResource', array(
     '`modResource`.`id` = `modTemplateVarResource`.`contentId`'
 ));
 
-$c->limit($limit);
 
 $c->where(['tmplvarid' => $tvId]);
 
@@ -70,17 +65,18 @@ foreach ($resourceTags as $tag) {
 /* add props */
 $tagList = [];
 
-$tags = $modx->getCollection('prettyTagsItem', [
-    'id:IN' => array_keys($tagIdList)
-]);
+$tags = $tagIdList ? $modx->getCollection('prettyTagsItem', [
+    'id:IN' => array_keys($tagIdList),
+    'active' => 1,
+]) : [];
 
 foreach($tags as $tag){
     $url = '';
     $id = $tag->get('id');
-    $alias = $tag->get('alias');
+    $alias = (string) $tag->get('alias');
 
-    if (!empty($pageTagsUrl) && $alias) {
-        $url = $pageTagsUrl.$alias;
+    if ($pageTagsUrl !== '' && $alias !== '') {
+        $url = $pageTagsUrl . rawurlencode($alias);
     }
 
     $tagArray = array(
@@ -96,34 +92,17 @@ foreach($tags as $tag){
     $tagList[] = $tagArray;
 }
 
-/* sorts */
+$sortFields = ['id', 'count', 'name', 'alias', 'description', 'active'];
+$sortdir = strtoupper($sortdir);
+if (in_array($sortby, $sortFields, true) && in_array($sortdir, ['ASC', 'DESC'], true)) {
+    $direction = $sortdir === 'DESC' ? -1 : 1;
+    usort($tagList, static function (array $left, array $right) use ($sortby, $direction) {
+        return $direction * ($left[$sortby] <=> $right[$sortby]);
+    });
+}
 
-function sortTagsIdDESC($a, $b) { return $b['id'] - $a['id']; }
-function sortTagsIdASC($a, $b)  { return $a['id'] - $b['id']; }
-function sortTagsCountDESC($a, $b) { return $b['count'] - $a['count']; }
-function sortTagsCountASC($a, $b)  { return $a['count'] - $b['count']; }
-function sortTagsNameDESC($a, $b) { if ($a['name'] == $b['name']) { return 0; } return ($b['name'] < $a['name']) ? -1 : 1; }
-function sortTagsNameASC($a, $b)  { if ($a['name'] == $b['name']) { return 0; } return ($a['name'] < $b['name']) ? -1 : 1; }
-function sortTagsAliasDESC($a, $b) { if ($a['alias'] == $b['alias']) { return 0; } return ($b['alias'] < $a['alias']) ? -1 : 1; }
-function sortTagsAliasASC($a, $b)  { if ($a['alias'] == $b['alias']) { return 0; } return ($a['alias'] < $b['alias']) ? -1 : 1; }
-function sortTagsDescriptionDESC($a, $b) { if ($a['description'] == $b['description']) { return 0; } return ($b['description'] < $a['description']) ? -1 : 1; }
-function sortTagsDescriptionASC($a, $b)  { if ($a['description'] == $b['description']) { return 0; } return ($a['description'] < $b['description']) ? -1 : 1; }
-function sortTagsActiveDESC($a, $b) { return $b['active'] - $a['active']; }
-function sortTagsActiveASC($a, $b)  { return $a['active'] - $b['active']; }
-
-switch ($sortby.'-'.$sortdir) {
-    case 'id-DESC'         : uasort($tagList, 'sortTagsIdDESC');          break;
-    case 'id-ASC'          : uasort($tagList, 'sortTagsIdASC');           break;
-    case 'count-DESC'      : uasort($tagList, 'sortTagsCountDESC');       break;
-    case 'count-ASC'       : uasort($tagList, 'sortTagsCountASC');        break;
-    case 'name-DESC'       : uasort($tagList, 'sortTagsNameDESC');        break;
-    case 'name-ASC'        : uasort($tagList, 'sortTagsNameASC');         break;
-    case 'alias-DESC'      : uasort($tagList, 'sortTagsAliasDESC');       break;
-    case 'alias-ASC'       : uasort($tagList, 'sortTagsAliasASC');        break;
-    case 'description-DESC': uasort($tagList, 'sortTagsDescriptionDESC'); break;
-    case 'description-ASC' : uasort($tagList, 'sortTagsDescriptionASC');  break;
-    case 'active-DESC': uasort($tagList, 'sortTagsActiveDESC');           break;
-    case 'active-ASC' : uasort($tagList, 'sortTagsActiveASC');            break;
+if ((int) $limit > 0) {
+    $tagList = array_slice($tagList, 0, (int) $limit);
 }
 
 // to chunk
