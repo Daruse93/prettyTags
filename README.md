@@ -72,3 +72,14 @@ For tag cloud you need use snippet `prettyTagsCloud`, like this:
 [[+url]] - full url to page tags (Need add id tag page in system settings!)
 [[+count]] - count uses in resources
 ```
+
+## Tests
+
+Run both suites from the repository root using PHP CLI.
+
+```sh
+php tests/alias-processors.php
+php tests/router.php
+```
+
+The tests use the package's processors, plugin and router with a simulated MODX instance. They require no MODX installation or database.
