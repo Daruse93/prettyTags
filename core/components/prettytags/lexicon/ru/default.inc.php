@@ -14,6 +14,8 @@ $_lang["prettytags_update_tag"] = "Обновить";
 $_lang["prettytags_remove_tag"] = "Удалить";
 $_lang["prettytags_remove_tag_confirm"] = "Вы действительно хотите удалить тэг: ";
 $_lang["prettytags_no_tags"] = "Нет тегов, добавьте их на странице Pretty Tags";
+$_lang["prettytags_err_alias_invalid"] = "Введите алиас с буквами или цифрами длиной не более 255 символов.";
+$_lang["prettytags_err_alias_taken"] = "Этот алиас уже используется другим тегом.";
 
 $_lang["prettytags_control_page"] = "Управление тегами";
 $_lang["prettytags_control_page_desc"] = "Вы можете здесь добавить, удалить или отредактировать теги";

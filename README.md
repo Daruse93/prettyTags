@@ -9,6 +9,10 @@
 * Create tags in Pretty Tags admin page
 
 ### Tags page
+Pretty Tags normalizes aliases on creation and when an alias is changed. If the alias field is blank, it uses the tag name. An alias already assigned to another tag is rejected, including aliases belonging to inactive tags. Renaming a tag preserves its saved alias when the alias field is left as it was.
+
+For existing sites, configure permanent redirects separately when you change published aliases.
+
 Tags page catch tags in format `https://yoursite/your-page-tags-url/some-tag`
 
 You can set next placeholder in template:
