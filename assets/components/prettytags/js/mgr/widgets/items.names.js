@@ -13,9 +13,9 @@ prettyTags.grid.Names = function (config) {
                 header: _('prettytags_field_active'),
                 renderer: function(value) {
                     if (value) {
-                        return '<span class="green">Да</span>';
+                        return '<span class="green">' + _('prettytags_field_yes') + '</span>';
                     } else {
-                        return '<span class="red">Нет</span>';
+                        return '<span class="red">' + _('prettytags_field_no') + '</span>';
                     }
                 }
             },

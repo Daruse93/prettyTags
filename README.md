@@ -77,12 +77,13 @@ For tag cloud you need use snippet `prettyTagsCloud`, like this:
 
 ## Tests
 
-Run both suites from the repository root using PHP CLI.
+Run the suites from the repository root using PHP CLI.
 
 ```sh
 php tests/alias-processors.php
 php tests/router.php
 php tests/snippets.php
+php tests/localization.php
 ```
 
 The tests use the package's processors, plugin and router with a simulated MODX instance. They require no MODX installation or database.

@@ -1,0 +1,108 @@
+name: PrettyTags transport integration
+
+on:
+  pull_request:
+    paths:
+      - '_build/**'
+      - 'assets/**'
+      - 'core/**'
+      - 'tests/**'
+      - '.github/workflows/transport.yml'
+  push:
+    branches: [master]
+    paths:
+      - '_build/**'
+      - 'assets/**'
+      - 'core/**'
+      - 'tests/**'
+      - '.github/workflows/transport.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+          MYSQL_DATABASE: modx
+          MYSQL_USER: modx
+          MYSQL_PASSWORD: ci-modx
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: pdo_mysql, mysqli, gd, curl, mbstring, zip, dom, xml
+      - name: Install disposable MODX 2
+        run: bash tests/setup-modx-ci.sh 2.8.10
+      - name: Build unchanged native transport
+        run: |
+          mkdir -p "$MODX_SITE/prettytags-build" "$RUNNER_TEMP/package-artifact"
+          cp -a _build assets core "$MODX_SITE/prettytags-build/"
+          php "$MODX_SITE/prettytags-build/_build/build.php"
+          test -s "$MODX_SITE/core/packages/prettytags-1.0.6-pl.transport.zip"
+          unzip -tq "$MODX_SITE/core/packages/prettytags-1.0.6-pl.transport.zip"
+          cp "$MODX_SITE/core/packages/prettytags-1.0.6-pl.transport.zip" "$RUNNER_TEMP/package-artifact/"
+          cd "$RUNNER_TEMP/package-artifact"
+          sha256sum *.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prettytags-1.0.6-pl
+          path: ${{ runner.temp }}/package-artifact/
+          retention-days: 14
+
+  upgrade:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - modx: '2.8.10'
+            php: '8.1'
+          - modx: '3.2.5'
+            php: '8.5'
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+          MYSQL_DATABASE: modx
+          MYSQL_USER: modx
+          MYSQL_PASSWORD: ci-modx
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '${{ matrix.php }}'
+          extensions: pdo_mysql, mysqli, gd, curl, mbstring, zip, dom, xml
+      - name: Install disposable MODX
+        run: bash tests/setup-modx-ci.sh ${{ matrix.modx }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: prettytags-1.0.6-pl
+          path: ${{ runner.temp }}/package-artifact
+      - name: Verify artifact and prior published package
+        run: |
+          cd "$RUNNER_TEMP/package-artifact"
+          sha256sum -c SHA256SUMS
+          curl --fail --location --retry 3 "https://github.com/Daruse93/prettyTags/releases/download/1.0.5-pl/prettytags-1.0.5-pl.transport.zip" -o "$RUNNER_TEMP/old.zip"
+          echo "6554dc544e458cad3acd4c87de5a546378372c098aa5b9838e26ae395d58fdcc  $RUNNER_TEMP/old.zip" | sha256sum -c -
+      - name: Install old package, create tag, and update
+        run: php tests/transport-localization.php "$MODX_SITE" "$RUNNER_TEMP/old.zip" "$RUNNER_TEMP/package-artifact/prettytags-1.0.6-pl.transport.zip" prepare
+      - name: Verify after upgrade in a fresh process
+        run: php tests/transport-localization.php "$MODX_SITE" "$RUNNER_TEMP/old.zip" "$RUNNER_TEMP/package-artifact/prettytags-1.0.6-pl.transport.zip" verify

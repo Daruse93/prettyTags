@@ -5,9 +5,10 @@ $_lang['prettytags_menu_desc'] = 'Tag management';
 
 $_lang["prettytags_field_name"] = "Name";
 $_lang["prettytags_field_alias"] = "Alias";
-$_lang["prettytags_field_description"] = "Discription";
+$_lang["prettytags_field_description"] = "Description";
 $_lang["prettytags_field_active"] = "Status";
 $_lang["prettytags_field_yes"] = "Yes";
+$_lang["prettytags_field_no"] = "No";
 
 $_lang["prettytags_add_tag"] = "Add";
 $_lang["prettytags_update_tag"] = "Update";
