@@ -11,7 +11,7 @@ if (!defined('MODX_CORE_PATH')) {
 return [
     'name' => 'prettyTags',
     'name_lower' => 'prettytags',
-    'version' => '1.0.5',
+    'version' => '1.0.6',
     'release' => 'pl',
     // Build the transport archive without installing it into the build instance.
     'install' => false,
