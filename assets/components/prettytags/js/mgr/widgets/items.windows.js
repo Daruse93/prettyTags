@@ -26,7 +26,7 @@ prettyTags.window.create = function (config) {
                 xtype: 'xcheckbox',
                 name: 'active',
                 fieldLabel: _('prettytags_field_active'),
-                boxLabel: 'Да'
+                boxLabel: _('prettytags_field_yes')
             }
         ],
         url: prettyTags.config.connector_url,
@@ -66,7 +66,7 @@ prettyTags.window.update = function (config) {
                 xtype: 'xcheckbox',
                 name: 'active',
                 fieldLabel: _('prettytags_field_active'),
-                boxLabel: 'Да'
+                boxLabel: _('prettytags_field_yes')
             },
             {
                 xtype: 'hidden',
