@@ -1,5 +1,14 @@
 Changelog for prettyTags.
 
+1.0.6-pl
+==============
+- Use the active MODX Manager lexicon for tag status and both active checkboxes.
+- Fix Russian and English dictionary wording and keep translation keys in sync.
+- Add automated EN/RU manager localization regression checks.
+
+- Статусы тегов и чекбоксы активности используют текущий словарь Manager.
+- Исправлены ошибки в русском и английском словарях, добавлены тесты локализации.
+
 1.0.5-pl
 ==============
 - Normalize and validate new and edited aliases while preserving aliases on unchanged tags.
