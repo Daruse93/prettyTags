@@ -1,13 +1,14 @@
 <?php
 
 $_lang['prettytags'] = 'Pretty Tags';
-$_lang['prettytags_menu_desc'] = 'Управлекние тегами';
+$_lang['prettytags_menu_desc'] = 'Управление тегами';
 
 $_lang["prettytags_field_name"] = "Название";
 $_lang["prettytags_field_alias"] = "Алиас";
 $_lang["prettytags_field_description"] = "Описание";
 $_lang["prettytags_field_active"] = "Статус";
 $_lang["prettytags_field_yes"] = "Да";
+$_lang["prettytags_field_no"] = "Нет";
 
 $_lang["prettytags_add_tag"] = "Добавить";
 $_lang["prettytags_update_tag"] = "Обновить";
