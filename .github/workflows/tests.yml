@@ -25,3 +25,5 @@ jobs:
         run: php tests/router.php
       - name: Run snippet tests
         run: php tests/snippets.php
+      - name: Run manager localization tests
+        run: php tests/localization.php
